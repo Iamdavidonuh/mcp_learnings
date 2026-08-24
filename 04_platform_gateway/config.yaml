@@ -1,0 +1,30 @@
+# Platform tenant registry
+# In production this lives in a database, not a file.
+# Each tenant has a platform token (issued by us) and declares their backends.
+
+tenants:
+  - tenant_id: "tenant-abc"
+    platform_token: "tok_abc_123"       # issued by platform, app sends this on every request
+    backends:
+      - name: "math-server"
+        command: "python"
+        args: ["../02_multi_server/math_server.py"]
+        token: null                      # gateway holds this, tenant never sees backend tokens
+        tools_allowed:
+          - "add"                        # tenant-abc can only call add, not multiply
+
+  - tenant_id: "tenant-xyz"
+    platform_token: "tok_xyz_456"
+    backends:
+      - name: "math-server"
+        command: "python"
+        args: ["../02_multi_server/math_server.py"]
+        token: null
+        tools_allowed:
+          - "*"                          # tenant-xyz can call all math tools
+      - name: "text-server"
+        command: "python"
+        args: ["../02_multi_server/text_server.py"]
+        token: null
+        tools_allowed:
+          - "shout"                      # tenant-xyz can only shout, not greet
